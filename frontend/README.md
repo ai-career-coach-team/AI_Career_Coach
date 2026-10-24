@@ -106,7 +106,7 @@ Copy-Item frontend\.env.local.example frontend\.env.local   # 前端
 | `GEMINI_API_KEY` | Gemini 金鑰（對話、報告、履歷解析） |
 | `GEMINI_MODEL` | 模型名稱，建議 `gemini-2.5-flash-lite`（較不易觸發流量限制） |
 | `USE_GEMINI_CHAT` | 設為 `1` 時本地以 Gemini 取代 Ollama，免安裝本地模型 |
-| `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION` | Azure 語音服務（3D 模式 TTS），region 例如 `eastasia` |
+| `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION` | Azure 語音服務（3D 模式 TTS），region 例如 `southeastasia` |
 | `AZURE_SPEECH_VOICE` | 語音音色，例如 `zh-TW-HsiaoChenNeural` |
 | `LIVEAVATAR_API_KEY` / `LIVEAVATAR_AVATAR_ID` / `LIVEAVATAR_CONTEXT_ID` | 擬真面試官設定 |
 | `LIVEAVATAR_SANDBOX` | 設為 `1` 使用免費沙盒模式測試 |

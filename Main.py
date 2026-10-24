@@ -46,7 +46,7 @@ _raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000")
 ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(",") if o.strip()]
 MAX_RESUME_UPLOAD_MB = int(os.getenv("MAX_RESUME_UPLOAD_MB", "10"))
 # 除了 ALLOWED_ORIGINS 列出的固定網址，再用 regex 放行本專案在 Vercel 上的網址：
-# 正式別名 ai-career-coach-gray-iota.vercel.app、各分支 Preview(ai-career-coach-git-<分支>-<帳號>.vercel.app)
+# 正式別名 ai-career-coach-eta-rose.vercel.app、各分支 Preview(ai-career-coach-git-<分支>-<帳號>.vercel.app)
 # 與每次部署的網址(ai-career-coach-<hash>-<帳號>.vercel.app)。
 # 原本是 https://.*\.vercel\.app，等於任何人部署在 Vercel 上的網站都能呼叫本後端。設為空字串可關閉 regex 放行
 ALLOWED_ORIGIN_REGEX = os.getenv("ALLOWED_ORIGIN_REGEX", r"https://ai-career-coach-[a-z0-9-]+\.vercel\.app")

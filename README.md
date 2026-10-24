@@ -142,7 +142,7 @@ Copy-Item .env.example .env
 | `ADMIN_SECRET` | 建議填 | 任意字串即可，用於 `/api/reset-db`（另需 `ALLOW_DB_RESET=1` 才會開放，見常見問題） |
 | `MAX_RESUME_UPLOAD_MB` | 選填 | 履歷檔案大小上限（MB），不填預設 10 |
 | `USE_GEMINI_CHAT` | 選填 | 面試對話與 AI 報告預設走本地 Ollama；設為 `1` 改走 Gemini，免安裝本地模型（履歷評鑑/解析一律用 Gemini，不受此開關影響） |
-| `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION` / `AZURE_SPEECH_VOICE` | 3D 模式必填 | Azure 語音服務金鑰、區域（如 `eastasia`）、音色 |
+| `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION` / `AZURE_SPEECH_VOICE` | 3D 模式必填 | Azure 語音服務金鑰、區域（如 `southeastasia`）、音色 |
 | `LIVEAVATAR_API_KEY` / `LIVEAVATAR_AVATAR_ID` / `LIVEAVATAR_CONTEXT_ID` | 擬真模式必填 | LiveAvatar 擬真面試官設定 |
 | `LIVEAVATAR_SANDBOX` | 選填 | 設為 `1` 使用免費沙盒模式測試 |
 | `ALLOWED_ORIGINS` | 必填 | CORS 允許來源，本地填 `http://localhost:3000` |

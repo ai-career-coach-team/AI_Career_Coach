@@ -31,11 +31,11 @@ services:
       - key: OLLAMA_MODEL
         value: my-career-coach
       - key: ALLOWED_ORIGINS
-        value: https://ai-career-coach-gray-iota.vercel.app,https://cguimgraduatepj.me,https://www.cguimgraduatepj.me
+        value: https://ai-career-coach-eta-rose.vercel.app,https://cguimgraduatepj.me,https://www.cguimgraduatepj.me
       - key: OLLAMA_HOST
         sync: false
       - key: AZURE_SPEECH_REGION
-        value: eastasia
+        value: southeastasia
       - key: AZURE_SPEECH_VOICE
         value: zh-TW-YunJheNeural
       - key: LIVEAVATAR_SANDBOX

@@ -6,7 +6,7 @@
 #
 # 需要的環境變數(Render Dashboard 與本地 .env 都要加):
 #   AZURE_SPEECH_KEY     Azure Speech 資源的金鑰(機密,不進 git)
-#   AZURE_SPEECH_REGION  例如 eastasia(建議,離台灣最近)
+#   AZURE_SPEECH_REGION  例如 southeastasia(學生訂閱不能建在 eastasia,改用最近的新加坡)
 #   AZURE_SPEECH_VOICE   選填,預設 zh-TW-YunJheNeural(男聲,符合嚴肅面試官人設)
 #                         想換女聲可用 zh-TW-HsiaoChenNeural
 
@@ -41,7 +41,7 @@ def synthesize_speech(req: TTSRequest, user: Model.User = Depends(rate_limited("
         text = text[:1000]
 
     speech_key = os.getenv("AZURE_SPEECH_KEY")
-    speech_region = os.getenv("AZURE_SPEECH_REGION", "eastasia")
+    speech_region = os.getenv("AZURE_SPEECH_REGION", "southeastasia")
     voice_name = os.getenv("AZURE_SPEECH_VOICE", "zh-TW-YunJheNeural")
 
     if not speech_key:

@@ -97,7 +97,7 @@ def preflight(client, origin):
 @pytest.mark.parametrize("origin", [
     "https://cguimgraduatepj.me",
     "https://www.cguimgraduatepj.me",
-    "https://ai-career-coach-gray-iota.vercel.app",
+    "https://ai-career-coach-eta-rose.vercel.app",
     "https://ai-career-coach-git-avatar-huang-merge-someone-projects.vercel.app",
     "http://localhost:3000",
 ])
@@ -110,7 +110,7 @@ def test_cors_allows_project_origins(client, origin):
 @pytest.mark.parametrize("origin", [
     "https://evil.vercel.app",
     "https://some-other-project.vercel.app",
-    "http://ai-career-coach-gray-iota.vercel.app",
+    "http://ai-career-coach-eta-rose.vercel.app",
     "https://ai-career-coach-x.vercel.app.evil.com",
     "https://evil.com",
 ])
