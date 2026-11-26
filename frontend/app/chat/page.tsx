@@ -12,6 +12,7 @@ import Container from 'react-bootstrap/Container';
 import AuthGuard from "../components/AuthGuard";
 import { BACKEND_URL, authHeaders, ApiError, apiError } from "../lib/api";
 import type { AvatarMessage } from "./Avatar3D";
+import { JOBS, LEVELS } from "../lib/jobs";
 
 const Avatar3D = dynamic(() => import("./Avatar3D"), { ssr: false });
 const HeyGenAvatar = dynamic(() => import("./HeyGenAvatar"), { ssr: false });
@@ -19,8 +20,7 @@ const HeyGenAvatar = dynamic(() => import("./HeyGenAvatar"), { ssr: false });
 const AVATAR_MODE = process.env.NEXT_PUBLIC_AVATAR_MODE; // "3d" | "heygen" | undefined
 const AVATAR_3D_ENABLED = AVATAR_MODE === "3d";
 
-const POSITIONS = ["前端工程師", "後端工程師", "資安工程師", "全端工程師"];
-const LEVELS = ["實習生", "新鮮人", "資深工程師"];
+const POSITIONS = JOBS;
 
 interface ChatContent {
     role: "user" | "Ai";

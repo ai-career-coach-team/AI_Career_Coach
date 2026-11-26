@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Container from "react-bootstrap/Container";
 import AuthGuard from "../components/AuthGuard";
 import { BACKEND_URL, authHeaders } from "../lib/api";
+import { JOBS } from "../lib/jobs";
 
 const MAX_UPLOAD_SIZE_MB = 10;
 
@@ -12,6 +13,8 @@ function ResumePageContent() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [suggestion, setSuggestion] = useState<string>("");
+  // 應徵職缺(選填)：只用於履歷健檢評估職缺相關性，不存進資料庫
+  const [targetJob, setTargetJob] = useState("");
 
   // 檔案上傳解析狀態
   const [parsing, setParsing] = useState(false);
@@ -136,7 +139,7 @@ function ResumePageContent() {
       const response = await fetch(`${BACKEND_URL}/api/resume`, {
         method: "POST",
         headers: await authHeaders(true),
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, targetJob }),
       });
 
       const data = await response.json().catch(() => ({}));
@@ -235,6 +238,20 @@ function ResumePageContent() {
           </div>
 
           <form onSubmit={handleSubmit}>
+            <div className="mb-3">
+              <label className="form-label small studio-dim">應徵職缺（選填，履歷健檢會依此評估相關性）</label>
+              <select
+                className="form-select studio-input"
+                value={targetJob}
+                onChange={(e) => setTargetJob(e.target.value)}
+              >
+                <option value="">未指定</option>
+                {JOBS.map((j) => (
+                  <option key={j} value={j}>{j}</option>
+                ))}
+              </select>
+            </div>
+
             <div className="mb-3">
               <label className="form-label small studio-dim">1. 姓名 (Full Name)</label>
               <input

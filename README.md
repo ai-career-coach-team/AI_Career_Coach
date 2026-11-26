@@ -142,6 +142,9 @@ Copy-Item .env.example .env
 | `ADMIN_SECRET` | 建議填 | 任意字串即可，用於 `/api/reset-db`（另需 `ALLOW_DB_RESET=1` 才會開放，見常見問題） |
 | `MAX_RESUME_UPLOAD_MB` | 選填 | 履歷檔案大小上限（MB），不填預設 10 |
 | `USE_GEMINI_CHAT` | 選填 | 面試對話與 AI 報告預設走本地 Ollama；設為 `1` 改走 Gemini，免安裝本地模型（履歷評鑑/解析一律用 Gemini，不受此開關影響） |
+| `LLM_BACKEND` | 選填 | 設為 `local` 時，面試對話、AI 報告、履歷解析、履歷健檢（評分版）都改用自行訓練的本地模型；設定後取代 `USE_GEMINI_CHAT` |
+| `LOCAL_LLM_URL` / `LOCAL_LLM_KEY` | `LLM_BACKEND=local` 時必填 | 本地模型（llama-server）的公開網址與 API 金鑰 |
+| `LOCAL_LLM_MODEL` / `LOCAL_LLM_TIMEOUT` / `LOCAL_LLM_MAX_TOKENS` / `LOCAL_LLM_FALLBACK_GEMINI` | 選填 | 模型名稱（預設 `interview-model`）、逾時秒數（預設 90）、單次輸出上限（預設 2048）、失敗時是否改用 Gemini（預設 `1`） |
 | `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION` / `AZURE_SPEECH_VOICE` | 3D 模式必填 | Azure 語音服務金鑰、區域（如 `southeastasia`）、音色 |
 | `LIVEAVATAR_API_KEY` / `LIVEAVATAR_AVATAR_ID` / `LIVEAVATAR_CONTEXT_ID` | 擬真模式必填 | LiveAvatar 擬真面試官設定 |
 | `LIVEAVATAR_SANDBOX` | 選填 | 設為 `1` 使用免費沙盒模式測試 |
