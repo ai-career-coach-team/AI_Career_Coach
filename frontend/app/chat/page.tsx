@@ -3,6 +3,7 @@
 // 流程:setup(選職位/難度)→ interview(對話,3D 虛擬人開口)→ report(AI 評估報告)
 // HeyGen 模式不走場次流程(iframe 自帶對話),維持原本行為。
 
+import { AiOutputNotice } from "../components/AiNotice";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -287,6 +288,9 @@ function ChatPageContent() {
                             ))}
                         </div>
 
+                        <p className="studio-dim small mb-3">
+                            面試官「林經理」是 AI 模擬的虛擬角色，不是真人。你的回答會送到 AI 模型產生回應，並儲存在你的面試紀錄中。
+                        </p>
                         <button
                             className="btn btn-studio w-100"
                             disabled={!position || !level || loading}
@@ -365,6 +369,9 @@ function ChatPageContent() {
                         ))}
 
                         <p className="studio-dim small mt-3">{report.summary}</p>
+                        <AiOutputNotice>
+                            本報告由 AI 依本次對話自動產生，分數與評語可能有誤，僅供練習參考，不代表任何企業的實際錄取標準。報告中提到的工具與技術細節請自行查證。
+                        </AiOutputNotice>
 
                         <div className="d-flex gap-2 mt-4">
                             <button className="btn btn-studio flex-fill" onClick={handleRestart}>

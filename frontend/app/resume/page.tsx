@@ -1,5 +1,6 @@
 "use client";
 
+import { AiOutputNotice } from "../components/AiNotice";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Container from "react-bootstrap/Container";
@@ -195,6 +196,9 @@ function ResumePageContent() {
               📄 上傳既有履歷檔案，自動帶入以下欄位
             </p>
             <p className="studio-dim small mb-3">支援 PDF、Word（.docx），檔案大小上限 {MAX_UPLOAD_SIZE_MB}MB</p>
+            <p className="studio-dim small mb-3">
+              上傳前請先刪除身分證字號、住址、生日等不必要的個人資料。履歷內容會由 AI 模型處理，並儲存在你的帳號中。
+            </p>
 
             <input
               ref={pdfInputRef}
@@ -320,6 +324,9 @@ function ResumePageContent() {
               <div style={{ whiteSpace: "pre-wrap", lineHeight: "1.7" }} className="small">
                 {suggestion.replace(/\*\*/g, "").replace(/^\s*\*\s+/gm, "・")}
               </div>
+              <AiOutputNotice>
+                以上內容由 AI 自動產生，可能有錯誤或偏誤，僅供修改履歷時參考，不代表任何企業的審查標準。建議中的數字僅為改寫示範，請依你的實際成果填寫。
+              </AiOutputNotice>
             </div>
           )}
 
