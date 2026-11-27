@@ -42,7 +42,7 @@ def synthesize_speech(req: TTSRequest, user: Model.User = Depends(rate_limited("
 
     speech_key = os.getenv("AZURE_SPEECH_KEY")
     speech_region = os.getenv("AZURE_SPEECH_REGION", "southeastasia")
-    voice_name = os.getenv("AZURE_SPEECH_VOICE", "zh-TW-YunJheNeural")
+    voice_name = os.getenv("AZURE_SPEECH_VOICE", "zh-TW-HsiaoChenNeural")
 
     if not speech_key:
         raise HTTPException(
