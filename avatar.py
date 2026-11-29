@@ -7,8 +7,8 @@
 # 需要的環境變數(Render Dashboard 與本地 .env 都要加):
 #   AZURE_SPEECH_KEY     Azure Speech 資源的金鑰(機密,不進 git)
 #   AZURE_SPEECH_REGION  例如 southeastasia(學生訂閱不能建在 eastasia,改用最近的新加坡)
-#   AZURE_SPEECH_VOICE   選填,預設 zh-TW-YunJheNeural(男聲,符合嚴肅面試官人設)
-#                         想換女聲可用 zh-TW-HsiaoChenNeural
+#   AZURE_SPEECH_VOICE   選填,預設 zh-TW-HsiaoChenNeural(女聲,配合女性 3D 面試官)
+#                         想換男聲可用 zh-TW-YunJheNeural
 
 import os
 import base64

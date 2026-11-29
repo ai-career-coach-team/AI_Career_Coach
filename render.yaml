@@ -37,6 +37,6 @@ services:
       - key: AZURE_SPEECH_REGION
         value: southeastasia
       - key: AZURE_SPEECH_VOICE
-        value: zh-TW-YunJheNeural
+        value: zh-TW-HsiaoChenNeural
       - key: LIVEAVATAR_SANDBOX
         value: "1"
