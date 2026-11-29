@@ -219,7 +219,7 @@ function ChatPageContent() {
         <div className="studio-bg d-flex flex-column">
             <Container
                 className="px-4 pt-4 flex-grow-1 d-flex flex-column"
-                style={{ paddingBottom: stage === "interview" ? "110px" : "40px" }}
+                style={{ paddingBottom: stage === "interview" ? "calc(var(--inputbar-h, 82px) + 28px)" : "40px" }}
             >
                 {/* 頁首 */}
                 <div className="d-flex align-items-center justify-content-between mb-4">
