@@ -33,7 +33,7 @@ export default function MainButton() {
         <div className="icon-chip icon-chip--teal mb-3" aria-hidden="true">📄</div>
         <h4 className="studio-title fs-5 mb-2">履歷健檢</h4>
         <p className="studio-dim small mb-4">
-          填寫或更新您的個人經歷，獲取人工智慧模型提供的個人化專業修改建議。
+          填寫或更新您的個人經歷，獲取人工智慧模型提供的個人化專業修改建議。(建議先填寫以針對經歷進行面試)
         </p>
         <button
           onClick={() => router.push("/resume")}
