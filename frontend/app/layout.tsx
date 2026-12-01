@@ -43,7 +43,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
-        <footer className="studio-dim small text-center px-3 py-4" style={{ opacity: 0.8 }}>
+        <footer className="studio-dim small text-center px-3 py-4" style={{ background: "var(--studio-bg)" }}>
           本平台的 AI 功能使用本團隊以 Gemma-3-TAIDE-12b-Chat-2602 微調的衍生模型，源自國研院 TAIDE G 類模型（
           <a href="https://taide.tw" target="_blank" rel="noreferrer">taide.tw</a>）；該模型暫時無法使用時，改由 Google Gemini 提供。
           本平台與國研院無隸屬或合作關係。TAIDE G 類模型依

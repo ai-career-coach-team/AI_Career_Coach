@@ -10,11 +10,11 @@ export default function MainButton() {
   return (
     <div
       className="d-flex flex-column flex-md-row justify-content-center gap-4 mx-auto px-3"
-      style={{ maxWidth: "880px" }}
+      style={{ maxWidth: "960px" }}
     >
 
       {/* 第一張卡片:AI 模擬面試 */}
-      <div className="studio-panel feature-card flex-fill p-4 text-center">
+      <div className="studio-panel feature-card feature-card--equal p-4 text-center d-flex flex-column">
         <div className="icon-chip mb-3" aria-hidden="true">🎙️</div>
         <h4 className="studio-title fs-5 mb-2">AI 模擬面試</h4>
         <p className="studio-dim small mb-4">
@@ -22,29 +22,31 @@ export default function MainButton() {
         </p>
         <button
           onClick={() => router.push("/chat")}
-          className="btn btn-studio w-100"
+          className="btn btn-studio w-100 mt-auto"
         >
           進入面試室
         </button>
       </div>
 
       {/* 第二張卡片:履歷健檢 */}
-      <div className="studio-panel feature-card flex-fill p-4 text-center">
+      <div className="studio-panel feature-card feature-card--equal p-4 text-center d-flex flex-column">
         <div className="icon-chip icon-chip--teal mb-3" aria-hidden="true">📄</div>
         <h4 className="studio-title fs-5 mb-2">履歷健檢</h4>
         <p className="studio-dim small mb-4">
-          填寫或更新您的個人經歷，獲取人工智慧模型提供的個人化專業修改建議。(建議先填寫以針對經歷進行面試)
+          填寫或更新您的個人經歷，獲取人工智慧模型提供的個人化專業修改建議。
+          <br />
+          （建議先填寫以針對經歷進行面試）
         </p>
         <button
           onClick={() => router.push("/resume")}
-          className="btn btn-studio-ghost w-100"
+          className="btn btn-studio-ghost w-100 mt-auto"
         >
           進入履歷健檢
         </button>
       </div>
 
       {/* 第三張卡片:面試歷史紀錄 */}
-      <div className="studio-panel feature-card flex-fill p-4 text-center">
+      <div className="studio-panel feature-card feature-card--equal p-4 text-center d-flex flex-column">
         <div className="icon-chip mb-3" style={{ background: "rgba(255, 180, 84, 0.12)", color: "#FFB454" }} aria-hidden="true">📊</div>
         <h4 className="studio-title fs-5 mb-2">面試歷史紀錄</h4>
         <p className="studio-dim small mb-4">
@@ -52,7 +54,7 @@ export default function MainButton() {
         </p>
         <button
           onClick={() => router.push("/records")}
-          className="btn btn-studio-ghost w-100"
+          className="btn btn-studio-ghost w-100 mt-auto"
         >
           查看歷史紀錄
         </button>

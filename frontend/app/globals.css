@@ -57,6 +57,10 @@ body {
 .feature-card {
   transition: transform 0.18s ease, border-color 0.18s ease;
 }
+/* 首頁三張功能卡片：桌機版三張一樣寬（不受說明文字長短影響），手機版維持上下排列 */
+@media (min-width: 768px) {
+  .feature-card--equal { flex: 1 1 0; min-width: 0; }
+}
 .feature-card:hover {
   transform: translateY(-4px);
   border-color: rgba(108, 140, 255, 0.45);
