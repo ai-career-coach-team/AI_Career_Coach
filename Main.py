@@ -24,6 +24,8 @@ from avatar import router as avatar_router
 from heygen import router as heygen_router
 from interview import router as interview_router
 from resume_utils import flatten_resume_value
+import interview
+import resume_review
 
 # 錯誤細節(例外內容、第三方 API 回應)只寫進伺服器 log(Render → Logs)，不回傳給使用者
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -73,10 +75,12 @@ class ResumeData(BaseModel):
     summary: str
     skills: str
     experience: str
+    # 選填:應徵職缺(履歷健檢依此評估職缺相關性);舊版前端不送也不影響
+    targetJob: str = ""
 
     # 儲存履歷是系統邊界，不管上游(舊的前端快取狀態、AI 解析結果等)送來
     # 陣列/物件/null，一律攤平成文字，避免直接 422 擋下使用者的儲存操作
-    @field_validator("fullName", "summary", "skills", "experience", mode="before")
+    @field_validator("fullName", "summary", "skills", "experience", "targetJob", mode="before")
     @classmethod
     def _coerce_to_text(cls, v):
         return flatten_resume_value(v)
@@ -207,13 +211,18 @@ fullName（姓名）、summary（個人簡介）、skills（專業技能）、ex
 """
 
     try:
-        response = gemini_client.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=prompt,
-            # 強制只輸出 JSON；不加的話，內容不完整時 Gemini 常改回一段說明文字而導致解析失敗
-            config=types.GenerateContentConfig(response_mime_type="application/json"),
-        )
-        raw_json = (response.text or "").replace("```json", "").replace("```", "").strip()
+        if interview.llm_backend() == "local":
+            # 自訓模型(失敗時 generate_ai_text 內會自動改用 Gemini)
+            raw_text_out = interview.generate_ai_text(prompt, json_mode=True)
+        else:
+            response = gemini_client.models.generate_content(
+                model=GEMINI_MODEL,
+                contents=prompt,
+                # 強制只輸出 JSON；不加的話，內容不完整時 Gemini 常改回一段說明文字而導致解析失敗
+                config=types.GenerateContentConfig(response_mime_type="application/json"),
+            )
+            raw_text_out = response.text
+        raw_json = (raw_text_out or "").replace("```json", "").replace("```", "").strip()
         start, end = raw_json.find("{"), raw_json.rfind("}")
         parsed = json.loads(raw_json[start:end + 1] if start != -1 and end > start else raw_json)
         if not isinstance(parsed, dict):
@@ -255,6 +264,20 @@ def submit_resume(data: ResumeData, user: Model.User = Depends(rate_limited("res
 {data.experience}
 
 請針對內容的具體性、量化成就、技能呈現等面向給建議。"""
+
+    if interview.llm_backend() == "local":
+        review = None
+        try:
+            raw = interview.generate_ai_text(
+                resume_review.build_review_prompt(data.targetJob, data.summary, data.skills, data.experience),
+                system=resume_review.REVIEW_SYSTEM_PROMPT,
+                json_mode=True,
+            )
+            review = resume_review.parse_review(raw)
+        except Exception:
+            logger.exception("履歷評分(本地模型)失敗，改用原本的文字建議")
+        if review:
+            return {"suggestion": resume_review.format_review(review), "review": review}
 
     try:
         response = gemini_client.models.generate_content(

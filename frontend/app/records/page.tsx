@@ -1,6 +1,7 @@
 "use client";
 // app/records/page.tsx — 面試歷史紀錄 v2
 // 點擊卡片展開完整評分報告(三維度進度條、亮點、建議、總評),可再展開面試逐字稿。
+import { AiOutputNotice } from "../components/AiNotice";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Container from "react-bootstrap/Container";
@@ -182,6 +183,9 @@ function RecordsPageContent() {
                       ))}
 
                       <p className="studio-dim small mt-3">{d.report.summary}</p>
+                      <AiOutputNotice>
+                        本報告由 AI 依本次對話自動產生，分數與評語可能有誤，僅供練習參考，不代表任何企業的實際錄取標準。報告中提到的工具與技術細節請自行查證。
+                      </AiOutputNotice>
 
                       {/* ---- 逐字稿(預設收合) ---- */}
                       <button

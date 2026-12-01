@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from google import genai
 from google.genai import types
 from ollama import Client as OllamaClient
+import requests
 
 import Model
 from auth import get_db, get_current_user
@@ -34,8 +35,23 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "my-career-coach")
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
 
-VALID_POSITIONS = ["前端工程師", "後端工程師", "資安工程師", "全端工程師"]
-VALID_LEVELS = ["實習生", "新鮮人", "資深工程師"]
+# 自行訓練的本地模型(llama.cpp 的 llama-server,OpenAI 相容 API,需 API 金鑰)
+# LLM_BACKEND=local 時啟用;呼叫失敗且 LOCAL_LLM_FALLBACK_GEMINI=1(預設)時自動改用 Gemini,避免 demo 中斷
+LOCAL_LLM_URL = os.getenv("LOCAL_LLM_URL", "")
+LOCAL_LLM_KEY = os.getenv("LOCAL_LLM_KEY", "")
+LOCAL_LLM_MODEL = os.getenv("LOCAL_LLM_MODEL", "interview-model")
+LOCAL_LLM_TIMEOUT = float(os.getenv("LOCAL_LLM_TIMEOUT", "90"))
+# 履歷解析要把整份經歷原樣輸出成 JSON,1024 對長履歷會被截斷(截斷不算呼叫失敗,不會改用 Gemini)
+LOCAL_LLM_MAX_TOKENS = int(os.getenv("LOCAL_LLM_MAX_TOKENS", "2048"))
+
+# 與自訓模型的訓練資料一致(interview-model 專案 data_spec/personas.yaml 的 16 個職缺)
+VALID_POSITIONS = [
+    "前端工程師", "後端工程師", "韌體工程師", "資安工程師",
+    "製程工程師", "設備工程師", "測試工程師", "硬體設計工程師",
+    "FAE", "資料分析師", "資料工程師", "機器學習工程師",
+    "軟體 QA 工程師", "品保工程師", "產品經理", "專案管理",
+]
+VALID_LEVELS = ["實習生", "新鮮人"]
 
 # 資料庫存的是 UTC(naive datetime),回傳給前端顯示前轉成台灣時間(UTC+8,台灣沒有日光節約)
 DISPLAY_TZ = timezone(timedelta(hours=8))
@@ -47,6 +63,51 @@ def format_local_time(dt: datetime | None) -> str:
     return dt.replace(tzinfo=timezone.utc).astimezone(DISPLAY_TZ).strftime("%Y-%m-%d %H:%M")
 
 
+def llm_backend() -> str:
+    """回傳目前使用的模型來源:gemini / ollama / local。
+    LLM_BACKEND 有設定時以它為準;沒設定時沿用舊的 USE_GEMINI_CHAT 開關(1=gemini,其他=ollama)。"""
+    backend = os.getenv("LLM_BACKEND", "").strip().lower()
+    if backend in ("gemini", "ollama", "local"):
+        return backend
+    return "gemini" if os.getenv("USE_GEMINI_CHAT", "0") == "1" else "ollama"
+
+
+def _gemini_text(prompt: str, system: str | None, json_mode: bool) -> str:
+    config = types.GenerateContentConfig(
+        system_instruction=system,
+        response_mime_type="application/json" if json_mode else None,
+    )
+    g = gemini_client.models.generate_content(model=GEMINI_MODEL, contents=prompt, config=config)
+    return (g.text or "").strip()
+
+
+def _local_text(prompt: str, system: str | None, json_mode: bool) -> str:
+    """呼叫 llama-server 的 /v1/chat/completions。訊息格式與訓練資料一致:
+    system(有帶時)+ 一則 user 訊息,不要改成多輪 messages。"""
+    if not LOCAL_LLM_URL:
+        raise RuntimeError("LLM_BACKEND=local 但沒有設定 LOCAL_LLM_URL")
+    messages = [{"role": "user", "content": prompt}]
+    if system:
+        messages.insert(0, {"role": "system", "content": system})
+    body = {
+        "model": LOCAL_LLM_MODEL,
+        "messages": messages,
+        "temperature": 0.3,
+        "top_p": 0.9,
+        "max_tokens": LOCAL_LLM_MAX_TOKENS,
+    }
+    if json_mode:
+        body["response_format"] = {"type": "json_object"}
+    r = requests.post(
+        LOCAL_LLM_URL.rstrip("/") + "/v1/chat/completions",
+        headers={"Authorization": f"Bearer {LOCAL_LLM_KEY}"},
+        json=body,
+        timeout=LOCAL_LLM_TIMEOUT,
+    )
+    r.raise_for_status()
+    return (r.json()["choices"][0]["message"]["content"] or "").strip()
+
+
 def generate_ai_text(prompt: str, system: str | None = None, json_mode: bool = False) -> str:
     """依 USE_GEMINI_CHAT 決定用 Gemini 還是本地 Ollama 模型產生文字。
     預設(USE_GEMINI_CHAT 未設定或非 "1")走 Ollama,之後要換成自己訓練的模型，
@@ -55,14 +116,19 @@ def generate_ai_text(prompt: str, system: str | None = None, json_mode: bool = F
     system:明確指定 system prompt。對 Ollama 來說會取代 Modelfile 裡的 SYSTEM(面試官人設),
             產生報告這類「不是扮演面試官」的任務要帶,避免模型繼續用面試官身分回話。
     json_mode:要求模型只輸出合法 JSON(Ollama format="json"、Gemini application/json)。
-            本地 Llama 3 不開這個選項時,常常漏掉最後一個 "}" 導致報告解析失敗。"""
-    if os.getenv("USE_GEMINI_CHAT", "0") == "1":
-        config = types.GenerateContentConfig(
-            system_instruction=system,
-            response_mime_type="application/json" if json_mode else None,
-        )
-        g = gemini_client.models.generate_content(model=GEMINI_MODEL, contents=prompt, config=config)
-        return (g.text or "").strip()
+            本地 Llama 3 不開這個選項時,常常漏掉最後一個 "}" 導致報告解析失敗。
+    LLM_BACKEND=local 時改呼叫自行訓練的本地模型(見 _local_text)。"""
+    backend = llm_backend()
+    if backend == "local":
+        try:
+            return _local_text(prompt, system, json_mode)
+        except Exception:
+            if os.getenv("LOCAL_LLM_FALLBACK_GEMINI", "1") != "1":
+                raise
+            logger.exception("本地模型呼叫失敗，改用 Gemini")
+            return _gemini_text(prompt, system, json_mode)
+    if backend == "gemini":
+        return _gemini_text(prompt, system, json_mode)
 
     messages = [{"role": "user", "content": prompt}]
     if system:
@@ -96,7 +162,6 @@ def build_system_prompt(user, position: str, level: str) -> str:
     請根據該職位的核心技能與該級別的合理期望來設計問題與評估標準:
     - 實習生:重基礎觀念與學習潛力,語氣可稍微引導
     - 新鮮人:重基礎扎實度、專案經驗與實作細節
-    - 資深工程師:重系統設計、技術決策、深度追問底層原理
     {profile}
     行為準則:
     1. 語氣專業、冷靜,保持適當距離。

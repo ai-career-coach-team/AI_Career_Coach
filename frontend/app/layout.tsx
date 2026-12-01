@@ -43,6 +43,15 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
+        <footer className="studio-dim small text-center px-3 py-4" style={{ opacity: 0.8 }}>
+          本平台的 AI 功能使用本團隊以 Gemma-3-TAIDE-12b-Chat-2602 微調的衍生模型，源自國研院 TAIDE G 類模型（
+          <a href="https://taide.tw" target="_blank" rel="noreferrer">taide.tw</a>）；該模型暫時無法使用時，改由 Google Gemini 提供。
+          本平台與國研院無隸屬或合作關係。TAIDE G 類模型依
+          <a href="/licenses/TAIDE-G-license-2025.06.30.pdf" target="_blank">（Gemma 版次）-TAIDE 模型授權條款</a>提供；
+          Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms.
+          所有 AI 回應皆由 AI 產生，並非人類撰寫，可能有誤，僅供練習參考。
+          <a href="/ai-notice">AI 使用說明與條款</a>
+        </footer>
       </body>
     </html>
   );
